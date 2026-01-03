@@ -1,0 +1,87 @@
+[build-system]
+requires = ["scikit-build-core>=0.5", "pybind11>=2.11"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "qkmeans"
+version = "0.1.0"
+description = "Fast k-means++ seeding under the manifold hypothesis"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "Anonymous"},
+]
+keywords = ["clustering", "k-means", "machine-learning", "manifold-hypothesis"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.20",
+    "scikit-learn>=1.0",
+]
+
+[project.optional-dependencies]
+# Optional ANNS backends (for users who want FAISS)
+faiss = ["faiss-cpu>=1.7.0"]
+faiss-gpu = ["faiss-gpu>=1.7.0"]
+# Development dependencies
+dev = [
+    "pytest>=7.0",
+    "pytest-benchmark>=4.0",
+    "build",
+    "cibuildwheel>=2.21",
+]
+
+[project.urls]
+Homepage = "https://github.com/PoojanCShah/icml2026"
+Repository = "https://github.com/PoojanCShah/icml2026"
+
+[tool.scikit-build]
+cmake.version = ">=3.15"
+wheel.packages = ["qkmeans"]
+build-dir = "build/{wheel_tag}"
+
+# Defaults for portable wheels (no SIMD/OpenMP for maximum compatibility)
+[tool.scikit-build.cmake.define]
+QKMEANS_USE_OPENMP = "OFF"
+QKMEANS_USE_AVX2 = "OFF"
+QKMEANS_USE_FAISS = "OFF"
+QKMEANS_USE_HNSWLIB = "OFF"
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]
+addopts = "-v"
+
+[tool.cibuildwheel]
+# Build for common Python versions
+build = "cp39-* cp310-* cp311-* cp312-* cp313-*"
+# Skip 32-bit, musl, and PyPy builds
+skip = "*-win32 *-manylinux_i686 *-musllinux* pp*"
+# Test the built wheels
+test-requires = ["pytest", "scikit-learn"]
+test-command = "pytest {project}/tests/python -v --ignore={project}/tests/python/test_benchmark.py"
+
+[tool.cibuildwheel.linux]
+archs = ["x86_64", "aarch64"]
+# Use manylinux2014 for broader compatibility
+manylinux-x86_64-image = "manylinux2014"
+manylinux-aarch64-image = "manylinux2014"
+
+[tool.cibuildwheel.macos]
+# Build for both Intel and Apple Silicon
+archs = ["x86_64", "arm64"]
+
+[tool.cibuildwheel.windows]
+archs = ["AMD64"]
